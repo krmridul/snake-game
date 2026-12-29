@@ -9,21 +9,18 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Create Release Keystore
-        run: keytool -genkey -v -keystore release.keystore -storepass SkillOnTech123 -alias releasekey -keypass SkillOnTech123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Skill on Technology,O=Skill on Technology,C=IN"
+      - name: Create Keystores
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkey -v -keystore release.keystore -storepass SkillOnTech123 -alias releasekey -keypass SkillOnTech123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Skill on Technology,O=Skill on Technology,C=IN"
       - name: Grant execute permission
         run: chmod +x gradlew
-      - name: Build Unsigned Release APK
-        run: ./gradlew assembleRelease
-      - name: Sign Release APK
-        run: |
-          BUILD_TOOLS_DIR=$(find $ANDROID_HOME/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
-          $BUILD_TOOLS_DIR/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
-          $BUILD_TOOLS_DIR/apksigner sign --ks release.keystore --ks-pass pass:SkillOnTech123 --ks-key-alias releasekey --key-pass pass:SkillOnTech123 --out app-release-signed.apk app-release-aligned.apk
+      - name: Build Signed Release APK
+        run: ./gradlew assembleRelease -Pandroid.injected.signing.store.file=${{ github.workspace }}/release.keystore -Pandroid.injected.signing.store.password=SkillOnTech123 -Pandroid.injected.signing.key.alias=releasekey -Pandroid.injected.signing.key.password=SkillOnTech123
       - name: Upload APK and Keystore
         uses: actions/upload-artifact@v4
         with:
           name: release-files
           path: |
-            app-release-signed.apk
+            app/build/outputs/apk/release/*.apk
             release.keystore
