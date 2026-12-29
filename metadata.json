@@ -1,0 +1,6 @@
+{
+  "name": "Neon Snake",
+  "description": "A smooth dark neon grid Snake game with swipe gestures, optional D-pad controls, persistent high score, pause/resume, and sound & haptic toggles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
